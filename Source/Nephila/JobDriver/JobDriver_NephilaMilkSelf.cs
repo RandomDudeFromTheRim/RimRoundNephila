@@ -55,5 +55,11 @@ namespace Nephila
             yield break;
         }
         private float gatherProgress;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref gatherProgress, "gatherProgress");
+        }
     }
 }

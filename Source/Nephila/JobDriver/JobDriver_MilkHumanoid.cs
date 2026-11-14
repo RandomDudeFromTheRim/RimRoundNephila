@@ -48,12 +48,9 @@ namespace Nephila
             };
             wait.AddFinishAction(delegate
             {
-                Pawn pawn = (Pawn)wait.actor.CurJob.GetTarget(TargetIndex.A).Thing;
-                bool flag = pawn.jobs.curJob.def == JobDefOf.Wait_MaintainPosture;
-                if (flag)
-                {
-                    pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, true);
-                }
+                Pawn target = job.GetTarget(TargetIndex.A).Pawn;
+                if (target?.jobs?.curJob?.def == JobDefOf.Wait_MaintainPosture)
+                    target.jobs.EndCurrentJob(JobCondition.InterruptForced, true);
             });
             wait.FailOnDespawnedOrNull(TargetIndex.A);
             wait.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
@@ -78,5 +75,11 @@ namespace Nephila
             yield break;
         }
         private float gatherProgress;
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref gatherProgress, "gatherProgress");
+        }
     }
 }
