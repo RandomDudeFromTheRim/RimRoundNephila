@@ -93,6 +93,22 @@ namespace Nephila
             Refresh(0);
         }
 
+        /// <summary>
+        /// Swells her gel mass directly (e.g. from gluttonium radiation), capped at 4x settled caste mass
+        /// so she grows visibly plumper under irradiation and gradually settles back down afterward.
+        /// </summary>
+        public void AddFlesh(float kilos)
+        {
+            if (kilos <= 0f)
+                return;
+            float settled = SettledKilos;
+            if (flesh < 0f)
+                flesh = settled;
+            float cap = Mathf.Max(settled * 4f, settled + 200f);
+            flesh = Mathf.Min(cap, flesh + kilos);
+            Refresh(0);
+        }
+
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
