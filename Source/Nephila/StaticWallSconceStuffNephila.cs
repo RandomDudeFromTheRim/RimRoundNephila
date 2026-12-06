@@ -22,7 +22,7 @@ namespace Nephila
             {
                 foreach (IntVec3 item in r.Cells)
                 {
-                    if (item.InHorDistOf(pos, StaticWallSconceStuffNephila.displayRad) && !StaticWallSconceStuffNephila.totalCells.Contains(item))
+                    if (item.InHorDistOf(pos, StaticWallSconceStuffNephila.displayRad) && StaticWallSconceStuffNephila.totalCellsSet.Add(item))
                     {
                         StaticWallSconceStuffNephila.totalCells.Add(item);
                     }
@@ -34,6 +34,7 @@ namespace Nephila
         public static void ClearCells()
         {
             StaticWallSconceStuffNephila.totalCells.Clear();
+            StaticWallSconceStuffNephila.totalCellsSet.Clear();
         }
 
         public static int lastRad = 8;
@@ -48,6 +49,10 @@ namespace Nephila
 
         public static List<IntVec3> totalCells = new List<IntVec3>();
 
+        private static readonly HashSet<IntVec3> totalCellsSet = new HashSet<IntVec3>();
+
         public static Room lastRoom;
+
+        public static Map lastMap;
     }
 }

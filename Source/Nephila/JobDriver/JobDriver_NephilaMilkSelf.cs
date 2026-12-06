@@ -21,33 +21,31 @@ namespace Nephila
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            if (!job.targetA.IsValid)
+                job.targetA = pawn;
+
             Toil wait = new Toil();
             wait.tickAction = delegate ()
             {
                 Pawn actor = wait.actor;
-                this.gatherProgress += actor.GetStatValue(StatDefOf.AnimalGatherSpeed, true);
-                bool flag = this.gatherProgress >= this.WorkTotal;
-                if (flag)
+                CompNephilaMilkableHumanoid comp = actor?.TryGetComp<CompNephilaMilkableHumanoid>();
+                if (comp == null || !comp.ActiveAndCanBeMilked)
                 {
-                    Pawn thing = actor;
-                    thing.TryGetComp<CompNephilaMilkableHumanoid>().GatherMilkSelf();
+                    actor?.jobs?.EndCurrentJob(JobCondition.Incompletable, true);
+                    return;
+                }
+                this.gatherProgress += actor.GetStatValue(StatDefOf.AnimalGatherSpeed, true);
+                if (this.gatherProgress >= this.WorkTotal)
+                {
+                    comp.GatherMilkSelf();
                     actor.jobs.EndCurrentJob(JobCondition.Succeeded, true);
                 }
             };
             wait.AddEndCondition(delegate
             {
                 Pawn actor = wait.actor;
-                bool flag = !actor.TryGetComp<CompNephilaMilkableHumanoid>().ActiveAndCanBeMilked;
-                JobCondition result;
-                if (flag)
-                {
-                    result = JobCondition.Incompletable;
-                }
-                else
-                {
-                    result = JobCondition.Ongoing;
-                }
-                return result;
+                CompNephilaMilkableHumanoid comp = actor?.TryGetComp<CompNephilaMilkableHumanoid>();
+                return (comp == null || !comp.ActiveAndCanBeMilked) ? JobCondition.Incompletable : JobCondition.Ongoing;
             });
             wait.defaultCompleteMode = ToilCompleteMode.Never;
             wait.WithProgressBar(TargetIndex.A, () => this.gatherProgress / this.WorkTotal, false, -0.5f);

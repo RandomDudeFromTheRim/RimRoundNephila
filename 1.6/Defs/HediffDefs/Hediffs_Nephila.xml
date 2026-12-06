@@ -336,7 +336,7 @@
       <li>
         <minSeverity>25.0</minSeverity>
         <label>just visible</label>
-		<hungerRateFactorOffset>.5</hungerRateFactorOffset>		
+		<hungerRateFactorOffset>0.05</hungerRateFactorOffset>		
 		<statOffsets>		</statOffsets>
 		<!--<vomitMtbDays>2</vomitMtbDays>-->	
         <capMods>

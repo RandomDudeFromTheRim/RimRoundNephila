@@ -76,9 +76,12 @@ namespace Nephila
                 Pawn handmaiden = NephilaTransformUtility.Transform(pawn, DefDatabase<PawnKindDef>.GetNamedSilentFail("NephilaHandmaidenTransformation"), NephilaDefOf.NephilimVeiledOne, null, null);
                 if (handmaiden == null)
                     return;
-                BodyPartRecord heart = handmaiden.health.hediffSet.GetNotMissingParts().FirstOrDefault(p => p.def == BodyPartDefOf.Heart);
-                if (heart != null)
-                    handmaiden.health.AddHediff(BroodmotherCoreDefOf.Neph_BroodmotherHeartImplant, heart);
+                if (!handmaiden.health.hediffSet.HasHediff(BroodmotherCoreDefOf.Neph_BroodmotherHeartImplant))
+                {
+                    BodyPartRecord heart = handmaiden.health.hediffSet.GetNotMissingParts().FirstOrDefault(p => p.def == BodyPartDefOf.Heart);
+                    if (heart != null)
+                        handmaiden.health.AddHediff(BroodmotherCoreDefOf.Neph_BroodmotherHeartImplant, heart);
+                }
                 if (player)
                     Find.LetterStack.ReceiveLetter($"{name} is hers",
                         $"The broodmother's heart has finished with {name}. Her own heartbeat fell into step with it hours ago; now the rest of her has followed. She sank down into a warm, heaving pool of goo - and rose from it as a Nephila handmaiden, round and soft and brimming, her brood already swelling in her.\n\nShe remembers who she was. She just doesn't much mind any more. The heart still beats in her chest.",

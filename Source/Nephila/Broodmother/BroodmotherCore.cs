@@ -218,9 +218,12 @@ namespace Nephila
             if (PocketMapExists)
             {
                 var crush = new DamageInfo(DamageDefOf.Crush, 99999f, 999f);
-                for (int i = pocketMap.mapPawns.AllPawns.Count - 1; i >= 0; i--)
+                List<Pawn> trapped = pocketMap.mapPawns.AllPawns.ToList();
+                for (int i = trapped.Count - 1; i >= 0; i--)
                 {
-                    Pawn p = pocketMap.mapPawns.AllPawns[i];
+                    Pawn p = trapped[i];
+                    if (p == null || p.Destroyed)
+                        continue;
                     p.TakeDamage(crush);
                     if (!p.Dead)
                         p.Kill(crush);
@@ -228,8 +231,15 @@ namespace Nephila
                 PocketMapUtility.DestroyPocketMap(pocketMap);
             }
             Thing.allowDestroyNonDestroyable = true;
-            Destroy(DestroyMode.Vanish);
-            Thing.allowDestroyNonDestroyable = false;
+            try
+            {
+                if (!Destroyed)
+                    Destroy(DestroyMode.Vanish);
+            }
+            finally
+            {
+                Thing.allowDestroyNonDestroyable = false;
+            }
             Messages.Message("The broodmother's navel has closed.", new TargetInfo(pos, map), MessageTypeDefOf.NeutralEvent);
         }
 
@@ -440,7 +450,13 @@ namespace Nephila
 
         bool Guarded(out int guards)
         {
-            guards = parent.Map.mapPawns.AllPawnsSpawned.Count(p => p.Faction == BroodmotherCore.Brood && !p.Downed && !p.Dead);
+            Map map = parent?.Map;
+            if (map == null)
+            {
+                guards = 0;
+                return false;
+            }
+            guards = map.mapPawns.AllPawnsSpawned.Count(p => p.Faction == BroodmotherCore.Brood && !p.Downed && !p.Dead);
             return guards > 0;
         }
 
@@ -488,18 +504,28 @@ namespace Nephila
                 resolveTree = true,
             });
             node.options.Add(new DiaOption("Leave it be, for now") { resolveTree = true });
-            Find.WindowStack.Add(new Dialog_NodeTree(node, true, false, "The broodmother's heart"));
+            Dialog_NodeTree dialog = new Dialog_NodeTree(node, true, false, "The broodmother's heart");
+            dialog.forcePause = true;
+            Find.WindowStack.Add(dialog);
         }
 
         void TearOut(Pawn pawn)
         {
+            if (resolved || parent == null || parent.Destroyed)
+                return;
             resolved = true;
             Map map = parent.Map;
             IntVec3 pos = parent.Position;
             Thing heart = ThingMaker.MakeThing(BroodmotherCoreDefOf.Neph_BroodmotherHeartItem);
             Thing.allowDestroyNonDestroyable = true;
-            parent.Destroy(DestroyMode.Vanish);
-            Thing.allowDestroyNonDestroyable = false;
+            try
+            {
+                parent.Destroy(DestroyMode.Vanish);
+            }
+            finally
+            {
+                Thing.allowDestroyNonDestroyable = false;
+            }
             GenPlace.TryPlaceThing(heart, pos, map, ThingPlaceMode.Near);
             foreach (IntVec3 c in GenRadial.RadialCellsAround(pos, 2.5f, true))
                 if (c.InBounds(map) && c.Standable(map))
@@ -515,6 +541,8 @@ namespace Nephila
 
         void Embrace(Pawn pawn)
         {
+            if (resolved || parent == null || parent.Destroyed || pawn == null)
+                return;
             resolved = true;
             Map map = parent.Map;
             if (!pawn.health.hediffSet.HasHediff(BroodmotherCoreDefOf.Neph_BroodmotherEmbrace))

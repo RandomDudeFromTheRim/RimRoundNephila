@@ -67,11 +67,12 @@ namespace Nephila
     /// <summary>Lactation through the vanilla hediff, which Lactation Expansion builds on.</summary>
     public static class NephilaLactationUtility
     {
-        public static bool IsLactating(Pawn p) => p?.health?.hediffSet?.HasHediff(HediffDefOf.Lactating) ?? false;
+        public static bool IsLactating(Pawn p) =>
+            HediffDefOf.Lactating != null && (p?.health?.hediffSet?.HasHediff(HediffDefOf.Lactating) ?? false);
 
         public static void StartLactating(Pawn p, float severity = 0.5f)
         {
-            if (p?.health == null || !p.RaceProps.Humanlike || !NephilaUtility.IsAdult(p))
+            if (HediffDefOf.Lactating == null || p?.health == null || !p.RaceProps.Humanlike || !NephilaUtility.IsAdult(p))
                 return;
             Hediff lactating = p.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.Lactating);
             if (lactating == null)

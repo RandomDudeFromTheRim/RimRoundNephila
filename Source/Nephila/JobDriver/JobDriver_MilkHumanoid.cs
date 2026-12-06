@@ -17,7 +17,7 @@ namespace Nephila
         }
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return true;
+            return pawn.Reserve(job.GetTarget(TargetIndex.A), job, 1, -1, null, errorOnFailed);
         }
         protected override IEnumerable<Toil> MakeNewToils()
         {
@@ -41,8 +41,8 @@ namespace Nephila
                 bool flag = this.gatherProgress >= this.WorkTotal;
                 if (flag)
                 {
-                    Pawn thing = (Pawn)((Thing)this.job.GetTarget(TargetIndex.A));
-                    thing.TryGetComp<CompNephilaMilkableHumanoid>().GatherMilk(this.pawn);
+                    Pawn thing = job.GetTarget(TargetIndex.A).Pawn;
+                    thing?.TryGetComp<CompNephilaMilkableHumanoid>()?.GatherMilk(this.pawn);
                     actor.jobs.EndCurrentJob(JobCondition.Succeeded, true);
                 }
             };
@@ -56,8 +56,9 @@ namespace Nephila
             wait.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
             wait.AddEndCondition(delegate
             {
-                Pawn thing = (Pawn)((Thing)this.job.GetTarget(TargetIndex.A));
-                bool flag = !thing.TryGetComp<CompNephilaMilkableHumanoid>().ActiveAndCanBeMilked;
+                Pawn thing = job.GetTarget(TargetIndex.A).Pawn;
+                CompNephilaMilkableHumanoid comp = thing?.TryGetComp<CompNephilaMilkableHumanoid>();
+                bool flag = comp == null || !comp.ActiveAndCanBeMilked;
                 JobCondition result;
                 if (flag)
                 {

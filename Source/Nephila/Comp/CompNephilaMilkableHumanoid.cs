@@ -53,6 +53,14 @@ namespace Nephila
                 return null;
             Thing thing = ThingMaker.MakeThing(MilkProps.milkDef);
             thing.stackCount = MilkProps.milkAmount;
+            CompNephilaHatcher hatcher = thing.TryGetComp<CompNephilaHatcher>();
+            if (hatcher != null)
+            {
+                hatcher.hatcheeParent = p;
+                hatcher.hatcheeFaction = p.Faction;
+                if (milker != null && milker != p && milker.gender != p.gender)
+                    hatcher.otherParent = milker;
+            }
             if (milker == null || milker == p)
             {
                 if (MilkProps.milkThoughtMilkedSelf != null)

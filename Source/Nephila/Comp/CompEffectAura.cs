@@ -11,12 +11,12 @@ namespace Nephila
         private CompProperties_EffectAura Props => (CompProperties_EffectAura)props;
         private int _internalTicks = 0;
 
-        public override void Initialize(CompProperties props)
+        public override void PostSpawnSetup(bool respawningAfterLoad)
         {
-            base.Initialize(props);
-            if (parent != null && parent.Map != null)
+            base.PostSpawnSetup(respawningAfterLoad);
+            if (Props.Frequency > 1)
             {
-                _internalTicks = Random.Range(0, Props.Frequency);
+                _internalTicks = Rand.Range(0, Props.Frequency);
             }
         }
 
@@ -66,21 +66,23 @@ namespace Nephila
                 return;
             }
 
-            List<Pawn> targets = parent.Map.mapPawns.AllPawnsSpawned
-                .Where(pawn => (pawn.Position - position).LengthHorizontalSquared < squaredRadius)
-                .Where(pawn => pawn != parent && pawn.Map == parent.Map)
-                // every Nephila aura is a lust haze: only ever grown people
-                .Where(pawn => pawn.RaceProps.Humanlike && NephilaUtility.IsAdult(pawn))
-                .ToList();
-
-            foreach (var target in targets)
+            IReadOnlyList<Pawn> humanlikes = parent.Map.mapPawns.AllHumanlikeSpawned;
+            for (int i = 0; i < humanlikes.Count; i++)
             {
-                foreach (var effect in Props.Effects)
+                Pawn target = humanlikes[i];
+                if (target == null || target == parent || target.Dead || target.Map != parent.Map)
+                    continue;
+                if ((target.Position - position).LengthHorizontalSquared >= squaredRadius)
+                    continue;
+                // every Nephila aura is a lust haze: only ever grown people
+                if (!NephilaUtility.IsAdult(target))
+                    continue;
+
+                for (int j = 0; j < Props.Effects.Count; j++)
                 {
-                    if (effect.Filter == null)
-                    {
+                    FilteredEffect effect = Props.Effects[j];
+                    if (effect?.Filter == null)
                         continue;
-                    }
 
                     if (effect.Filter.Eval(parent, target))
                     {
@@ -217,8 +219,15 @@ namespace Nephila
 
         public override bool Eval(ThingWithComps source, Pawn target)
         {
-            if (AllowAlly && source.Faction == target.Faction) { return true; }
-            var relationship = source.Faction.RelationKindWith(target.Faction);
+            if (source == null || target == null)
+                return false;
+            Faction srcFaction = source.Faction;
+            Faction dstFaction = target.Faction;
+            if (srcFaction == null || dstFaction == null)
+                return AllowNeutral;
+            if (AllowAlly && srcFaction == dstFaction)
+                return true;
+            var relationship = srcFaction.RelationKindWith(dstFaction);
             return (AllowAlly && relationship == FactionRelationKind.Ally) ||
                    (AllowNeutral && relationship == FactionRelationKind.Neutral) ||
                    (AllowEnemy && relationship == FactionRelationKind.Hostile);

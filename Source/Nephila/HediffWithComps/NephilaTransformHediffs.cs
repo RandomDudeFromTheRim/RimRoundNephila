@@ -71,7 +71,8 @@ namespace Nephila
         protected override void Complete()
         {
             string name = pawn.LabelShort;
-            Pawn cherub = NephilaTransformUtility.Transform(pawn, DefDatabase<PawnKindDef>.GetNamedSilentFail("NephilaCherubim"), null, null, null);
+            Faction overrideFaction = def?.defName == "NephilaSnekBombTransformation" ? Faction.OfPlayer : null;
+            Pawn cherub = NephilaTransformUtility.Transform(pawn, DefDatabase<PawnKindDef>.GetNamedSilentFail("NephilaCherubim"), null, null, null, overrideFaction);
             if (cherub != null)
                 Messages.Message("Nephila_SerpentSicknessComplete".Translate(name), cherub, MessageTypeDefOf.NegativeEvent);
         }
@@ -101,7 +102,7 @@ namespace Nephila
 
         protected override void Complete()
         {
-            if (pawn.def == NephilaDefOf.NephilaMatron)
+            if (pawn.def == NephilaDefOf.NephilaMatron || pawn.def.defName == "NephilaMatronVH")
             {
                 Become("NephilaGrandMatronVillager", NephilaDefOf.NephilimGrandMatronTitle, "Nephila_NephilaMatronTransformation");
                 return;

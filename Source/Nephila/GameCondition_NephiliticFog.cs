@@ -43,17 +43,40 @@ namespace Nephila
             base.End();
         }
 
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref ticksInFog, "ticksInFog", 0);
+        }
+
         public override void GameConditionTick()
         {
             ticksInFog++;
+            foreach (Map map in AffectedMaps)
+            {
+                if (map == null)
+                    continue;
+                for (int i = 0; i < overlays.Count; i++)
+                    overlays[i].TickOverlay(map, SkyTargetLerpFactor(map));
+            }
+
             if (Find.TickManager.TicksGame % ExposureInterval == 0)
+            {
                 foreach (Map map in AffectedMaps)
-                    foreach (Pawn pawn in map.mapPawns.PawnsInFaction(Faction.OfPlayer))
-                        DoPawnNephilaToxicDamage(pawn);
+                {
+                    if (map == null)
+                        continue;
+                    List<Pawn> pawns = new List<Pawn>(map.mapPawns.PawnsInFaction(Faction.OfPlayer));
+                    for (int i = 0; i < pawns.Count; i++)
+                        DoPawnNephilaToxicDamage(pawns[i]);
+                }
+            }
 
             if (ticksInFog % WeatherInterval == 0)
                 foreach (Map map in AffectedMaps)
                 {
+                    if (map == null)
+                        continue;
                     if (NephilaDefOf.NephiliticFog != null && map.weatherManager.curWeather != NephilaDefOf.NephiliticFog)
                         map.weatherManager.TransitionTo(NephilaDefOf.NephiliticFog);
                     EnsureCherub(map);

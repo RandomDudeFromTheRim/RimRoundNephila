@@ -13,10 +13,9 @@ namespace Nephila
             CompNephilaMilkableHumanoid comp = pawn.TryGetComp<CompNephilaMilkableHumanoid>();
             if (comp == null || !comp.ActiveAndCanBeMilked || !comp.MilkProps.canMilkThemselves)
                 return null;
-            // the queen's guard gathers differently from the other castes
-            bool broodCaste = pawn.def == NephilaDefOf.Nephila || pawn.def == NephilaDefOf.NephilaHandmaiden
-                || pawn.def == NephilaDefOf.NephilaMatron || pawn.def == NephilaDefOf.NephilaGrandMatron;
-            return JobMaker.MakeJob(broodCaste ? NephilaDefOf.NephilaMilkySelf : NephilaDefOf.QGMilkySelf);
+            // the queen's guard gathers differently from the other castes (including VH variants)
+            bool broodCaste = pawn.def != NephilaDefOf.NephilaQueensGuard && NephilaUtility.IsNephila(pawn);
+            return JobMaker.MakeJob(broodCaste ? NephilaDefOf.NephilaMilkySelf : NephilaDefOf.QGMilkySelf, pawn);
         }
     }
 }

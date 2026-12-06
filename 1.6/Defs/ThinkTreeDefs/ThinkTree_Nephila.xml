@@ -4,8 +4,8 @@
 	
 	<ThinkTreeDef>
 		<defName>NephilaMilk</defName>
-		<insertTag>Humanlike_PreMain</insertTag>
-		<insertPriority>100</insertPriority>
+		<insertTag>Humanlike_PostDuty</insertTag>
+		<insertPriority>10</insertPriority>
 		<thinkRoot Class="ThinkNode_Tagger">
 			<tagToGive>SatisfyingNeeds</tagToGive>
 			<subNodes>

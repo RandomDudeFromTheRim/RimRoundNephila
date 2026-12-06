@@ -33,7 +33,7 @@ namespace Nephila
                 return false;
             }
 
-            if (lovePartner.CurJob != null && lovePartner.jobs.curDriver.asleep)
+            if (lovePartner.CurJob != null && lovePartner.jobs?.curDriver != null && lovePartner.jobs.curDriver.asleep)
             {
                 return false;
             }
@@ -65,9 +65,10 @@ namespace Nephila
                 return null;
             }
 
-            return pawn.def == NephilaDefOf.Nephila || pawn.def == NephilaDefOf.NephilaHandmaiden || pawn.def == NephilaDefOf.NephilaMatron || pawn.def == NephilaDefOf.NephilaGrandMatron
-                ? new Job(NephilaDefOf.NephilaMilkyLover, targetPawn)
-                : new Job(NephilaDefOf.QGMilkyLover, targetPawn);
+            bool broodCaste = targetPawn.def != NephilaDefOf.NephilaQueensGuard && NephilaUtility.IsNephila(targetPawn);
+            return broodCaste
+                ? JobMaker.MakeJob(NephilaDefOf.NephilaMilkyLover, targetPawn)
+                : JobMaker.MakeJob(NephilaDefOf.QGMilkyLover, targetPawn);
         }
     }
 }

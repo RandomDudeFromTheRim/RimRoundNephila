@@ -37,17 +37,17 @@ namespace Nephila
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
-            Refresh();
+            Refresh(fillMilk: !respawningAfterLoad);
         }
 
         public override void CompTickInterval(int delta)
         {
             base.CompTickInterval(delta);
             if (parent.IsHashIntervalTick(CheckInterval, delta))
-                Refresh();
+                Refresh(fillMilk: true);
         }
 
-        void Refresh()
+        void Refresh(bool fillMilk)
         {
             Pawn p = Pawn;
             if (p == null || p.Dead || p.health == null || !NephilaUtility.IsAdult(p))
@@ -61,7 +61,7 @@ namespace Nephila
             if (Props.lactates && p.gender == Gender.Female)
             {
                 NephilaLactationUtility.StartLactating(p);
-                if (Props.naniteMilkPerDay > 0f && p.needs?.food?.Starving != true)
+                if (fillMilk && Props.naniteMilkPerDay > 0f && p.needs?.food?.Starving != true)
                     RimRound.Utilities.RRLactationUtility.InduceAndFill(p, Props.naniteMilkPerDay * CheckInterval / GenDate.TicksPerDay);
             }
         }

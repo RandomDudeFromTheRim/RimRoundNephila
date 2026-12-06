@@ -36,51 +36,45 @@ namespace Nephila
         public override void DrawGhost(ThingDef def, IntVec3 center, Rot4 rot, Color ghostCol, Thing _thing = null)
         {
             base.DrawGhost(def, center, rot, ghostCol, null);
-            bool invalidPlacement = false;
             Map currentMap = Find.CurrentMap;
+            if (currentMap == null)
+                return;
 
-            if (!(center + IntVec3.South.RotatedBy(rot)).InBounds(currentMap))
-            {
-                invalidPlacement = true;
-            }
+            IntVec3 facingCell = center + rot.FacingCell;
+            if (!facingCell.InBounds(currentMap))
+                return;
 
-            Room room = (center + new IntVec3(0, 0, 1).RotatedBy(rot)).GetRoom(currentMap);
-            if (room != null)
+            Room room = facingCell.GetRoom(currentMap);
+            if (room == null)
+                return;
+
+            if (room != StaticWallSconceStuffNephila.lastRoom || currentMap != StaticWallSconceStuffNephila.lastMap)
             {
-                if (room != StaticWallSconceStuffNephila.lastRoom)
+                StaticWallSconceStuffNephila.lastMap = currentMap;
+                StaticWallSconceStuffNephila.lastRoom = room;
+                StaticWallSconceStuffNephila.preLitCells.Clear();
+                foreach (IntVec3 intVec in room.Cells)
                 {
-                    StaticWallSconceStuffNephila.lastRoom = room;
-                    StaticWallSconceStuffNephila.preLitCells.Clear();
-                    foreach (IntVec3 intVec in room.Cells)
+                    foreach (Thing thing in intVec.GetThingList(currentMap))
                     {
-                        foreach (Thing thing in intVec.GetThingList(currentMap))
+                        if (thing.def.defName.Contains("SconceGlower"))
                         {
-                            if (thing.def.defName.Contains("SconceGlower"))
-                            {
-                                StaticWallSconceStuffNephila.preLitCells.Add(intVec);
-                                break;
-                            }
+                            StaticWallSconceStuffNephila.preLitCells.Add(intVec);
+                            break;
                         }
                     }
                 }
             }
-            else
-            {
-                invalidPlacement = true;
-            }
 
-            if (!invalidPlacement)
+            StaticWallSconceStuffNephila.ClearCells();
+            foreach (IntVec3 pos in StaticWallSconceStuffNephila.preLitCells)
             {
-                StaticWallSconceStuffNephila.ClearCells();
-                foreach (IntVec3 pos in StaticWallSconceStuffNephila.preLitCells)
-                {
-                    StaticWallSconceStuffNephila.GetLightCells(pos, currentMap);
-                }
-                StaticWallSconceStuffNephila.GetLightCells(center + IntVec3.South.RotatedBy(rot), currentMap);
-                if (StaticWallSconceStuffNephila.totalCells.Count > 0)
-                {
-                    GenDraw.DrawFieldEdges(StaticWallSconceStuffNephila.totalCells);
-                }
+                StaticWallSconceStuffNephila.GetLightCells(pos, currentMap);
+            }
+            StaticWallSconceStuffNephila.GetLightCells(facingCell, currentMap);
+            if (StaticWallSconceStuffNephila.totalCells.Count > 0)
+            {
+                GenDraw.DrawFieldEdges(StaticWallSconceStuffNephila.totalCells);
             }
         }
     }

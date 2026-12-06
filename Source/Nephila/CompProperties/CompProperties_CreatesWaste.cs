@@ -9,11 +9,17 @@ namespace Nephila
         public override void ReceiveCompSignal(string signal)
         {
             base.ReceiveCompSignal(signal);
-            if (signal == "RanOutOfFuel")
+            if (signal == "RanOutOfFuel" && parent != null && parent.Spawned && parent.Map != null && Props.wasteProduct != null && Props.wasteAmount > 0)
             {
-                var product = ThingMaker.MakeThing(Props.wasteProduct);
-                product.stackCount = Props.wasteAmount;
-                GenSpawn.Spawn(product, parent.Position, parent.Map);
+                int remaining = Props.wasteAmount;
+                int maxStack = System.Math.Max(1, Props.wasteProduct.stackLimit);
+                while (remaining > 0)
+                {
+                    Thing product = ThingMaker.MakeThing(Props.wasteProduct);
+                    product.stackCount = System.Math.Min(remaining, maxStack);
+                    remaining -= product.stackCount;
+                    GenPlace.TryPlaceThing(product, parent.Position, parent.Map, ThingPlaceMode.Near);
+                }
             }
         }
     }

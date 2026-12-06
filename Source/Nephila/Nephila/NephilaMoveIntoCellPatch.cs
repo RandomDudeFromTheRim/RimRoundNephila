@@ -45,7 +45,7 @@ namespace Nephila
                     Check(worn[i].def.GetModExtension<NephilaPawnTerrainHandler>(), cost.tags, ref tagged, ref match);
             if (match)
                 __result = Math.Max(1f, __result - cost.costToRefund);
-            else if (tagged)
+            else if (cost.costToAdd > 0)
                 __result += cost.costToAdd;
         }
 

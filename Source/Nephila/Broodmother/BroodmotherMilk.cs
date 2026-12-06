@@ -226,12 +226,28 @@ namespace Nephila
             Need_Food food = pawn.needs?.food;
             if (food == null || nutrition <= 0f)
                 return;
-            food.CurLevel += nutrition;
             var fnd = pawn.TryGetComp<FullnessAndDietStats_ThingComp>();
             if (fnd != null && !fnd.Disabled)
             {
-                fnd.UpdateRatio(nutrition, Density);
-                fnd.CurrentFullness += nutrition * Density * fnd.FullnessGainedMultiplier;
+                float fullnessToAdd = nutrition * Density * fnd.FullnessGainedMultiplier;
+                float limit = Mathf.Max(fnd.SoftLimit, fnd.HardLimit * 0.9f);
+                if (fnd.CurrentFullness >= limit)
+                {
+                    pawn.jobs?.EndCurrentJob(JobCondition.Succeeded, true);
+                    return;
+                }
+                float clampedFullness = Mathf.Min(fullnessToAdd, limit - fnd.CurrentFullness);
+                float scale = fullnessToAdd > 0.0001f ? clampedFullness / fullnessToAdd : 0f;
+                float actualNutrition = nutrition * scale;
+                if (actualNutrition > 0f)
+                {
+                    fnd.UpdateRatio(actualNutrition * fnd.FullnessGainedMultiplier, Density);
+                    fnd.CurrentFullness += clampedFullness;
+                }
+            }
+            else
+            {
+                food.CurLevel += nutrition;
             }
         }
 
