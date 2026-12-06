@@ -285,7 +285,7 @@
 			<PainShockThreshold>1</PainShockThreshold>
 			<MentalBreakThreshold>0.03</MentalBreakThreshold>
 			<!-- Psychic and Eviromental-->
-			<PsychicSensitivity>0.0</PsychicSensitivity>
+			<PsychicSensitivity>1.0</PsychicSensitivity>
 			<ToxicResistance>1</ToxicResistance>
 			<ToxicEnvironmentResistance>1.0</ToxicEnvironmentResistance>
 			<MeatAmount>1</MeatAmount>
